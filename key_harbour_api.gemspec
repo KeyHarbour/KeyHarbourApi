@@ -19,4 +19,7 @@ Gem::Specification.new do |spec|
   end
 
   spec.add_dependency "rails", ">= 8.1.3.1"
+  spec.add_dependency "rswag-api", ">= 2.17.0"
+  spec.add_dependency "rswag-ui", ">= 2.17.0"
+  spec.add_dependency "rswag-specs", ">= 2.17.0"
 end
