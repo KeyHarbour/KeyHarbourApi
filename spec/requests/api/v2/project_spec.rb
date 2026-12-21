@@ -3,19 +3,19 @@ require 'swagger_helper'
 RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.yaml' do
   include_context 'project_token'
 
-  path '/organizations/{organization_uuid}/projects' do 
-    get('Get all projects') do 
+  path '/organizations/{organization_uuid}/projects' do
+    get('Get all projects') do
       tags 'Projects'
       produces 'application/json'
       consumes 'application/json'
       parameter name: 'organization_uuid', in: :path, type: :string
-      let(:organization_uuid) { organization.uuid } 
+      let(:organization_uuid) { organization.uuid }
 
       response '401', 'Unauthorized' do
         run_test!
       end
     end
-     
+
     post('Create a new project') do
       tags 'Projects'
       produces 'application/json'
@@ -54,7 +54,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
       produces 'application/json'
       parameter name: 'uuid', in: :path, type: :string
 
-      let(:uuid) { my_project.uuid } 
+      let(:uuid) { my_project.uuid }
 
       response '200', 'Project found' do
         schema '$ref' => '#/components/schemas/Project'
@@ -63,7 +63,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
       end
 
       response '404', 'Not found' do
-        let(:uuid) { "abc" } 
+        let(:uuid) { "abc" }
         run_test!
       end
 
@@ -90,7 +90,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
         required: [ 'name', 'environment_names' ]
       }
 
-      let(:uuid) { my_project.uuid } 
+      let(:uuid) { my_project.uuid }
 
       response '202', 'Project updated' do
         schema '$ref' => '#/components/schemas/Updated'
@@ -99,7 +99,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
       end
 
       response '404', 'Not found' do
-        let(:uuid) { "abc" } 
+        let(:uuid) { "abc" }
         let(:project) { { project: { description: "abc" } } }
         run_test!
       end
@@ -109,20 +109,20 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
         let(:project) { { project: { description: "abc" } } }
         run_test!
       end
-    end    
+    end
   end
 end
 
 RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.yaml' do
   include_context 'organization_token'
-   
-  path '/organizations/{organization_uuid}/projects' do 
-    get('Get all projects') do 
+
+  path '/organizations/{organization_uuid}/projects' do
+    get('Get all projects') do
       tags 'Projects'
       produces 'application/json'
       consumes 'application/json'
       parameter name: 'organization_uuid', in: :path, type: :string
-      let(:organization_uuid) { organization.uuid } 
+      let(:organization_uuid) { organization.uuid }
 
       response '200', 'Project found' do
         schema type: :array,
@@ -137,7 +137,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
       end
 
       response '404', 'Not found' do
-        let(:organization_uuid) { "abc" } 
+        let(:organization_uuid) { "abc" }
         run_test!
       end
 
@@ -146,7 +146,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
         run_test!
       end
     end
-     
+
     post('Create a new project') do
       tags 'Projects'
       produces 'application/json'
@@ -183,11 +183,11 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
 
       response '400', 'Bad Request' do
         let(:organization_uuid) { organization.uuid }
-        let(:project) { "abc" } 
+        let(:project) { "abc" }
         run_test!
       end
 
-      response '422', 'Unprocessable Entity' do   
+      response '422', 'Unprocessable Entity' do
         let(:organization_uuid) { organization.uuid }
         let(:project) { {description: "abc" } }
         run_test!
@@ -208,7 +208,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
       produces 'application/json'
       parameter name: 'uuid', in: :path, type: :string
       let(:project) { create(:project, organization: organization) }
-      let(:uuid) { project.uuid } 
+      let(:uuid) { project.uuid }
 
       response '200', 'Project found' do
         schema '$ref' => '#/components/schemas/Project'
@@ -217,7 +217,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
       end
 
       response '404', 'Not found' do
-        let(:uuid) { "abc" } 
+        let(:uuid) { "abc" }
         run_test!
       end
 
@@ -245,7 +245,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
       }
 
       let(:project) { create(:project, organization: organization) }
-      let(:uuid) { project.uuid } 
+      let(:uuid) { project.uuid }
 
       response '202', 'Project updated' do
         schema '$ref' => '#/components/schemas/Updated'
@@ -253,7 +253,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
       end
 
       response '404', 'Not found' do
-        let(:uuid) { "abc" } 
+        let(:uuid) { "abc" }
         run_test!
       end
 
@@ -261,7 +261,7 @@ RSpec.describe 'api/v2/projects', type: :request, openapi_spec: 'api_v2/openapi.
         let(:Authorization) { nil }
         run_test!
       end
-    end    
+    end
   end
 end
 
@@ -298,7 +298,7 @@ RSpec.describe 'api/v2/projects environments', type: :request do
       create_project(project: { name: 'web', environment_names: %w[production prod] })
     }.not_to change(Project, :count)
 
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     json = JSON.parse(response.body)
     expect(json['message']).to include('prod')
     expect(json['available_environments']).to match_array(%w[production staging])
@@ -337,7 +337,7 @@ RSpec.describe 'api/v2/projects environments', type: :request do
 
     update_project(record, project: { environment_names: %w[nope] })
 
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(record.reload.environment_names).to eq(%w[production])
   end
 
