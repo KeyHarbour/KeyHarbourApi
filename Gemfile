@@ -9,7 +9,7 @@ gem "bcrypt", "~> 3.1.21"
 gem "meilisearch-rails", "0.16.0"
 gem "csv"
 gem 'pagy'
-gem "json", "< 3.0"
+gem "json"
 gem "unique_names_generator"
 gem "colorize"
 gem "rubocop-rails-omakase", require: false

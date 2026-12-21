@@ -47,10 +47,10 @@ RSpec.describe 'Statefiles::V1::Statefiles', type: :request, openapi_spec: 'stat
 
       response(200, 'Statefile le plus récent retourné') do
         let!(:old_state) do
-          create(:statefile, workspace: workspace, content: { 'version' => 4, 'serial' => 1 }.to_json, published_at: 2.days.ago)
+          create(:statefile, environment: environment, workspace: workspace, content: { 'version' => 4, 'serial' => 1 }.to_json, published_at: 2.days.ago)
         end
         let!(:latest_state) do
-          create(:statefile, workspace: workspace, content: { 'version' => 4, 'serial' => 2 }.to_json, published_at: 1.hour.ago)
+          create(:statefile, environment: environment, workspace: workspace, content: { 'version' => 4, 'serial' => 2 }.to_json, published_at: 1.hour.ago)
         end
 
         run_test! do |response|
@@ -165,7 +165,7 @@ RSpec.describe 'Statefiles::V1::Statefiles', type: :request, openapi_spec: 'stat
 
           assert_response_matches_metadata(example.metadata)
 
-          lock = workspace.reload.statefile_lock
+          lock = workspace.reload.statefile_lock(environment)
           expect(lock.uuid).to eq('lock-uuid-1234')
           expect(lock.who).to eq('user@domain.com')
           expect(lock.operation).to eq('OperationTypeApply')
@@ -176,6 +176,7 @@ RSpec.describe 'Statefiles::V1::Statefiles', type: :request, openapi_spec: 'stat
         let!(:existing_lock) do
           create(:statefile_lock,
                  workspace: workspace,
+                 environment: environment,
                  uuid: 'existing-lock-999',
                  who: 'other@domain.com',
                  operation: 'OperationTypePlan',
@@ -207,7 +208,7 @@ RSpec.describe 'Statefiles::V1::Statefiles', type: :request, openapi_spec: 'stat
       security [{ bearer_auth: [] }, { basic_auth: [] }]
 
       response(200, 'Verrou supprimé avec succès') do
-        let!(:existing_lock) { create(:statefile_lock, workspace: workspace, uuid: 'lock-to-delete') }
+        let!(:existing_lock) { create(:statefile_lock, environment: environment, workspace: workspace, uuid: 'lock-to-delete') }
 
         it 'supprime le verrou et retourne son ID avec un statut 200' do |example|
           expect {
