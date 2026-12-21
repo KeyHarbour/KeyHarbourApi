@@ -15,7 +15,7 @@ class Statefiles::V1::StatefilesController < ActionController::Base
 
     logger.debug "Authorization Header: #{auth_header}"
     return nil unless auth_header&.start_with?('Bearer ')
-    
+
     auth_header.split(' ').last
   end
 
@@ -33,43 +33,48 @@ class Statefiles::V1::StatefilesController < ActionController::Base
   end
 
   def lock
-    if @workspace.statefile_lock.nil?
-      @workspace.statefile_lock ||= StatefileLock.new
-      @workspace.statefile_lock.locked_at = DateTime.now.utc
-      @workspace.statefile_lock.uuid = params["ID"]
-      @workspace.statefile_lock.operation = params["Operation"]
-      @workspace.statefile_lock.info = params["Info"]
-      @workspace.statefile_lock.who = params["Who"]
-      @workspace.statefile_lock.version = params["Version"]
-      @workspace.statefile_lock.path = params["path"]
-      @workspace.statefile_lock.save!
+    if @workspace.statefile_lock(@environment).nil?
+      @statefile_lock ||= StatefileLock.new
+      @statefile_lock.workspace = @workspace
+      @statefile_lock.environment = @environment
+      @statefile_lock.locked_at = DateTime.now.utc
+      @statefile_lock.uuid = params["ID"]
+      @statefile_lock.operation = params["Operation"]
+      @statefile_lock.info = params["Info"]
+      @statefile_lock.who = params["Who"]
+      @statefile_lock.version = params["Version"]
+      @statefile_lock.path = params["path"]
+      @statefile_lock.save!
+      logger.debug @statefile_lock.errors.to_yaml
       render json: { error: 'Unauthorized' }, status: 200
     else
       result = {
-        "ID": @workspace.statefile_lock.uuid,
-        "Who": @workspace.statefile_lock.who,
-        "Operation": @workspace.statefile_lock.operation,
-        "Created": @workspace.statefile_lock.created_at.iso8601,
-        "Info": @workspace.statefile_lock.info,
-        "Path":  @workspace.statefile_lock.path
+        "ID": @workspace.statefile_lock(@environment).uuid,
+        "Who": @workspace.statefile_lock(@environment).who,
+        "Operation": @workspace.statefile_lock(@environment).operation,
+        "Created": @workspace.statefile_lock(@environment).created_at.iso8601,
+        "Info": @workspace.statefile_lock(@environment).info,
+        "Path":  @workspace.statefile_lock(@environment).path
       }
       render json: result, status: 409
     end
   end
 
   def unlock
-    if @workspace.statefile_lock.nil?
+    if @workspace.statefile_lock(@environment).nil?
       render json: { error: 'Not Found' }, status: 409
     else
-      uuid = @workspace.statefile_lock.uuid
-      @workspace.statefile_lock&.destroy
+      uuid = @workspace.statefile_lock(@environment).uuid
+      @workspace.statefile_lock(@environment)&.destroy
       render json: { ID: uuid }, status: 200
     end
   end
 
   def get
-    statefile = @workspace.statefiles.order(published_at: :desc, created_at: :desc).first
+    statefile = @workspace.statefiles.where(environment: @environment).order(published_at: :desc, created_at: :desc).first
     content_to_send = statefile ? statefile.content : { "version" => 4, "resources" => [] }
+    content_to_send = { "version" => 4, "resources" => [] } if content_to_send == '{}'
+
     render json: content_to_send, status: :ok
   end
 
@@ -83,7 +88,7 @@ class Statefiles::V1::StatefilesController < ActionController::Base
     statefile = {}
     render json: nil, status: :ok
   end
-  
+
   def log_api_query
     ApiQuery.create!(
       serviceable: @workspace,
