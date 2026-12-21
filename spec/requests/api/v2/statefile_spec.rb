@@ -4,13 +4,13 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
   include_context 'project_token'
   let(:workspace) {create(:workspace, project: my_project)}
   let(:environment_obj) { create(:environment, organization: my_project.organization) }
-  let(:project_uuid) { my_project.uuid } 
+  let(:project_uuid) { my_project.uuid }
   let(:workspace_uuid) { workspace.uuid }
 
   before(:each) do
     create(:statefile, workspace: workspace)
   end
-   
+
   path '/workspaces/{workspace_uuid}/statefiles' do
     get('Get all statefiles') do
       tags 'Statefiles'
@@ -18,7 +18,7 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
       consumes 'application/json'
       parameter name: 'workspace_uuid', in: :path, type: :string
       parameter name: 'environment', in: :query, type: :string
-      let(:environment) { environment_obj.name } 
+      let(:environment) { environment_obj.name }
 
       response '200', 'statefiles found' do
         schema type: :array,
@@ -36,7 +36,7 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
       end
 
       response '404', 'Not found' do
-        let(:workspace_uuid) { "abc" } 
+        let(:workspace_uuid) { "abc" }
         run_test!
       end
 
@@ -44,7 +44,7 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
         let(:Authorization) { nil }
         run_test!
       end
-    end   
+    end
 
     delete('delete all statefiles') do
       tags 'Statefiles'
@@ -65,7 +65,7 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
         let(:Authorization) { nil }
         run_test!
       end
-    end  
+    end
 
     post('Push new statefile') do
       tags 'Statefiles'
@@ -80,14 +80,14 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
         required: [ 'content' ]
       }
       let(:statefile) { { content: workspace.statefiles.first.content } }
-      let(:environment) { environment_obj.name } 
+      let(:environment) { environment_obj.name }
 
       response '201', 'Statefile created' do
         schema '$ref' => '#/components/schemas/Created'
         run_test!
       end
 
-      # response '400', 'Bad Request' do 
+      # response '400', 'Bad Request' do
       #   let(:statefile) { nil }
       #   run_test!
       # end
@@ -96,16 +96,16 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
         let(:Authorization) { nil }
         run_test!
       end
-    end 
+    end
   end
 
-  path '/workspaces/{workspace_uuid}/statefiles/last' do    
+  path '/workspaces/{workspace_uuid}/statefiles/last' do
     get('Get last statefile') do
       tags 'Statefiles'
       produces 'application/json'
       consumes 'application/json'
       parameter name: 'workspace_uuid', in: :path, type: :string
-      let(:environment) { environment_obj.name } 
+      let(:environment) { environment_obj.name }
       let(:statefile2) { create(:statefile, workspace: workspace, environment: environment) }
 
       response '200', 'Statefiles found' do
@@ -133,13 +133,13 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
     end
   end
 
-  path '/statefiles/{uuid}' do    
+  path '/statefiles/{uuid}' do
     get('Get a specific statefile') do
       tags 'Statefiles'
       produces 'application/json'
       consumes 'application/json'
       parameter name: 'uuid', in: :path, type: :string
-      let(:uuid) { workspace.statefiles.last.uuid } 
+      let(:uuid) { workspace.statefiles.last.uuid }
 
       response '200', 'Statefiles found' do
         schema type: :object,
@@ -153,7 +153,7 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
       end
 
       response '404', 'Not found' do
-        let(:uuid) { "abcd" } 
+        let(:uuid) { "abcd" }
         run_test!
       end
 
@@ -168,7 +168,7 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
       produces 'application/json'
       consumes 'application/json'
       parameter name: 'uuid', in: :path, type: :string
-      let(:uuid) { workspace.statefiles.last.uuid } 
+      let(:uuid) { workspace.statefiles.last.uuid }
 
       response '204', 'no content' do
         run_test!
@@ -183,6 +183,6 @@ RSpec.describe 'api/v2/statefile', type: :request, openapi_spec: 'api_v2/openapi
         let(:Authorization) { nil }
         run_test!
       end
-    end 
+    end
   end
 end
