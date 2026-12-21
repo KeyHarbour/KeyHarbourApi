@@ -7,6 +7,10 @@
   </text>
   <text x="110" y="14" fill="#fff" text-anchor="middle"
         font-family="Verdana,Arial,sans-serif" font-size="11">
+<<<<<<< HEAD
     83.67%
+=======
+    85.13%
+>>>>>>> 4cdbef4 (chore: Adding coverage [skip ci])
   </text>
 </svg>
